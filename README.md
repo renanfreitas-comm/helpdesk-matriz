@@ -351,6 +351,17 @@ Observação: os nomes dos campos dos modelos XML vieram da documentação públ
 
 O admin escolhe o **Técnico atribuído** na visita. O técnico recebe aviso no sino, vê a visita destacada ("Minhas visitas" no filtro) e pode editá-la, marcar como realizada e anexar o laudo. Só o admin atribui ou troca o técnico (regra no banco). Rode o `supabase/schema.sql` inteiro depois do `git push`.
 
+### Dezembro/2026 — Checklists de máquinas e estoque de peças (SSD/RAM)
+
+**Máquinas.** Ao escolher **Manutenção** ou **Configuração** na Delegação, abre um pop-up de checklist (também dá para abrir pelo botão **Abrir checklist**). A tabela mostra o progresso ("Checklist 2/3").
+- **Manutenção:** diagnóstico técnico, laudo e resolução do problema. Se a resolução for **Formatação**, entram mais 4 itens: formatar, configurar, conferir N-able e domínio, verificar integridade do firmware.
+- **Configuração:** formatação, configuração, conferir N-able e domínio, e o **tipo da máquina**. **Loja**: só configurar. **Backoffice**: precisa anexar o **termo de responsabilidade** (PDF ou JPEG, até 10 MB, bucket privado `termos`).
+- A Situação só vai para **Entregue** com o checklist completo. A tela avisa o que falta e o banco confere de novo (gatilho `maquinas_checklist`).
+
+**Estoque → aba "Peças (SSD e RAM)".** Entrada soma no saldo; retirada exige o **centro de custo** da área (só números, ex.: 9915) e registra como responsável quem está logado. O saldo só muda por movimentação, nunca fica negativo, e as movimentações não são editadas nem apagadas.
+
+Faça nesta ordem: `git push` e depois rode o `supabase/schema.sql` inteiro no SQL Editor (ou só o `supabase/alteracao-2026-12-checklists-pecas.sql`). Máquinas que já estão como Entregue não são afetadas.
+
 ### Relatório de pendências das 18h
 
 Ele usa a mesma propriedade `SUPABASE_SERVICE_KEY` do backup diário. Se o backup ainda não foi ligado, siga o passo 1 de "Backup diário" antes.

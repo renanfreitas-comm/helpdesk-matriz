@@ -107,6 +107,22 @@
           </div>
         </div>
 
+        <div class="linha-dupla">
+          <div class="campo">
+            <label for="maquina-tipo">Tipo da máquina</label>
+            <select id="maquina-tipo">
+              <option value="">Selecione...</option>
+              <option value="backoffice">Backoffice</option>
+              <option value="loja">Loja</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Checklist</label>
+            <button type="button" class="botao-secundario" id="btn-abrir-checklist">Abrir checklist</button>
+          </div>
+        </div>
+        <p class="checklist-resumo" id="maquina-checklist-resumo" hidden></p>
+
         <div class="campo">
           <label for="maquina-armazenamento">Situação</label>
            <select id="maquina-armazenamento">
@@ -149,6 +165,78 @@
           <input type="text" id="novo-historico-texto" placeholder="Descreva a manutenção realizada..." />
           <button type="button" class="botao-secundario" id="btn-add-historico">Adicionar</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: checklist (abre ao escolher Manutenção ou Configuração na Delegação) -->
+  <div class="modal-fundo modal-sobre" id="modal-checklist">
+    <div class="modal" style="max-width:560px;">
+      <h2 id="checklist-titulo">Checklist</h2>
+      <p class="texto-suave" id="checklist-subtitulo" style="margin:-6px 0 14px; font-size:13px;"></p>
+
+      <!-- Manutenção -->
+      <div id="checklist-manutencao" hidden>
+        <div class="campo">
+          <label for="ck-diagnostico">Diagnóstico técnico</label>
+          <textarea id="ck-diagnostico" rows="3" maxlength="2000" placeholder="O que foi identificado na máquina..."></textarea>
+        </div>
+        <div class="campo">
+          <label for="ck-laudo">Laudo</label>
+          <textarea id="ck-laudo" rows="3" maxlength="2000" placeholder="Laudo técnico da máquina..."></textarea>
+        </div>
+        <div class="campo">
+          <label for="ck-resolucao">Resolução do problema</label>
+          <select id="ck-resolucao">
+            <option value="">Selecione...</option>
+            <option value="formatacao">Formatação</option>
+            <option value="troca_peca">Troca de peça</option>
+            <option value="ajuste">Ajuste de configuração / software</option>
+            <option value="limpeza">Limpeza / manutenção física</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+        <div class="checklist-lista" id="ck-formatacao-lista" hidden>
+          <p class="checklist-grupo">Formatação</p>
+          <label class="checklist-item"><input type="checkbox" data-ck="manutencao.formatacao.formatar" /> Formatar</label>
+          <label class="checklist-item"><input type="checkbox" data-ck="manutencao.formatacao.configurar" /> Configurar</label>
+          <label class="checklist-item"><input type="checkbox" data-ck="manutencao.formatacao.nable_dominio" /> Conferir N-able e domínio</label>
+          <label class="checklist-item"><input type="checkbox" data-ck="manutencao.formatacao.firmware" /> Verificar integridade do firmware</label>
+        </div>
+        <div class="campo">
+          <label for="ck-resolucao-descricao">Descrição da resolução (opcional)</label>
+          <textarea id="ck-resolucao-descricao" rows="2" maxlength="2000"></textarea>
+        </div>
+      </div>
+
+      <!-- Configuração -->
+      <div id="checklist-configuracao" hidden>
+        <div class="checklist-lista">
+          <label class="checklist-item"><input type="checkbox" data-ck="configuracao.formatacao" /> Formatação</label>
+          <label class="checklist-item"><input type="checkbox" data-ck="configuracao.configuracao" /> Configuração</label>
+          <label class="checklist-item"><input type="checkbox" data-ck="configuracao.nable_dominio" /> Conferir N-able e domínio</label>
+        </div>
+        <div class="campo">
+          <label for="ck-tipo">Tipo da máquina</label>
+          <select id="ck-tipo">
+            <option value="">Selecione...</option>
+            <option value="backoffice">Backoffice — precisa de termo de responsabilidade</option>
+            <option value="loja">Loja — só configurar</option>
+          </select>
+        </div>
+        <div class="campo" id="ck-termo-bloco" hidden>
+          <label for="ck-termo">Termo de responsabilidade (PDF ou JPEG) — obrigatório para entregar</label>
+          <input type="file" id="ck-termo" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" />
+          <p class="texto-suave" id="ck-termo-atual" style="margin:4px 0 0; font-size:13px;"></p>
+        </div>
+      </div>
+
+      <p class="checklist-resumo" id="checklist-pendencias"></p>
+      <p class="erro-msg" id="checklist-erro"></p>
+
+      <div class="modal-acoes">
+        <button type="button" class="botao-secundario" id="btn-fechar-checklist">Fechar</button>
+        <button type="button" class="botao-primario" id="btn-salvar-checklist">Salvar checklist</button>
       </div>
     </div>
   </div>

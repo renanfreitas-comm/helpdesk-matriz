@@ -5,6 +5,7 @@ import { protegerPagina } from "./auth.js";
 import { montarNav } from "./nav.js";
 import { exportarCSV, nomeArquivoComData } from "./csv-utils.js";
 import { observar, inserir, atualizar, excluir, listarUsuarios } from "./db.js";
+import { iniciarPecas } from "./estoque-pecas.js";
 
 let usuarioAtual = null;
 let perfilAtual = null;
@@ -37,6 +38,7 @@ protegerPagina((user, perfil) => {
   usuarioAtual = user;
   perfilAtual = perfil;
   montarNav(perfil, user);
+  iniciarPecas(perfil);
   carregarUsuarios().then(() => {
     observarItens();
   });

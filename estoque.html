@@ -13,15 +13,26 @@
   <main class="app-main">
     <div class="topo-pagina">
       <h1>Estoque</h1>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px;" id="acoes-equipamentos">
         <button class="botao-secundario" id="btn-exportar-estoque">Exportar CSV</button>
         <button class="botao-primario" id="btn-novo-item">+ Novo item</button>
+      </div>
+      <div style="display:none; gap:8px;" id="acoes-pecas">
+        <button class="botao-secundario" id="btn-exportar-pecas">Exportar movimentos</button>
+        <button class="botao-secundario" id="btn-retirar-peca">Retirar peça</button>
+        <button class="botao-primario" id="btn-entrada-peca">+ Entrada de peças</button>
       </div>
     </div>
     <p class="texto-suave" style="margin-top:-14px;margin-bottom:20px;">
       Controle dos equipamentos que chegam, são configurados e saem da TI.
     </p>
 
+    <div class="abas-rapidas" id="abas-estoque">
+      <button type="button" class="aba-rapida ativa" data-aba="equipamentos">Equipamentos</button>
+      <button type="button" class="aba-rapida" data-aba="pecas">Peças (SSD e RAM) <span class="contador" id="cont-pecas">0</span></button>
+    </div>
+
+    <div id="aba-equipamentos">
     <div class="filtros">
       <input type="text" id="filtro-busca-item" placeholder="Buscar por equipamento, S/N, ativo ou loja/setor..." style="max-width:320px;" />
       <select id="filtro-situacao">
@@ -58,7 +69,118 @@
       </table>
       </div>
     </div>
+    </div>
+
+    <!-- Peças: SSD e memória RAM -->
+    <div id="aba-pecas" class="secao-pecas" hidden>
+      <div class="filtros">
+        <select id="filtro-tipo-peca">
+          <option value="">SSD e memória RAM</option>
+          <option value="ssd">Só SSD</option>
+          <option value="ram">Só memória RAM</option>
+        </select>
+        <input type="text" id="filtro-busca-peca" placeholder="Buscar peça, centro de custo ou técnico..." style="max-width:320px;" />
+      </div>
+
+      <div class="tabela-wrapper">
+        <table>
+          <thead>
+            <tr><th>Tipo</th><th>Peça</th><th>Em estoque</th><th>Última movimentação</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="tabela-pecas">
+            <tr><td colspan="5" class="carregando">Carregando peças...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Movimentações</h2>
+      <div class="tabela-wrapper">
+        <div class="tabela-scroll">
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Movimento</th><th>Peça</th><th>Qtd</th><th>Centro de custo</th><th>Responsável</th><th>Chamado</th><th>Observação</th></tr>
+          </thead>
+          <tbody id="tabela-movimentos">
+            <tr><td colspan="8" class="carregando">Carregando movimentações...</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
   </main>
+
+  <!-- Modal: entrada de peças -->
+  <div class="modal-fundo" id="modal-entrada-peca">
+    <div class="modal">
+      <h2>Entrada de peças</h2>
+      <form class="modal-form" id="form-entrada-peca">
+        <div class="linha-dupla">
+          <div class="campo">
+            <label for="entrada-tipo">Tipo</label>
+            <select id="entrada-tipo" required>
+              <option value="ssd">SSD</option>
+              <option value="ram">Memória RAM</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="entrada-quantidade">Quantidade</label>
+            <input type="number" id="entrada-quantidade" min="1" max="10000" step="1" value="1" required />
+          </div>
+        </div>
+        <div class="campo">
+          <label for="entrada-descricao">Peça (modelo / capacidade)</label>
+          <input type="text" id="entrada-descricao" list="lista-pecas" maxlength="200" required placeholder="Ex: SSD 480GB SATA Kingston · DDR4 8GB 3200" />
+          <datalist id="lista-pecas"></datalist>
+        </div>
+        <div class="campo">
+          <label for="entrada-observacao">Observação (nota fiscal, fornecedor...)</label>
+          <input type="text" id="entrada-observacao" maxlength="1000" />
+        </div>
+        <p class="erro-msg" id="entrada-erro"></p>
+        <div class="modal-acoes">
+          <button type="button" class="botao-secundario" data-fechar="modal-entrada-peca">Cancelar</button>
+          <button type="submit" class="botao-primario" id="btn-salvar-entrada">Registrar entrada</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: retirada de peças -->
+  <div class="modal-fundo" id="modal-retirada-peca">
+    <div class="modal">
+      <h2>Retirar peça do estoque</h2>
+      <form class="modal-form" id="form-retirada-peca">
+        <div class="campo">
+          <label for="retirada-peca">Peça</label>
+          <select id="retirada-peca" required></select>
+        </div>
+        <div class="linha-dupla">
+          <div class="campo">
+            <label for="retirada-quantidade">Quantidade</label>
+            <input type="number" id="retirada-quantidade" min="1" step="1" value="1" required />
+          </div>
+          <div class="campo">
+            <label for="retirada-centro-custo">Centro de custo (só números)</label>
+            <input type="text" id="retirada-centro-custo" inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10" required placeholder="Ex: 9915" autocomplete="off" />
+          </div>
+        </div>
+        <div class="campo">
+          <label for="retirada-chamado">Chamado (opcional)</label>
+          <input type="text" id="retirada-chamado" maxlength="50" placeholder="Ex: M2612-0001" />
+        </div>
+        <div class="campo">
+          <label for="retirada-observacao">Observação (opcional)</label>
+          <input type="text" id="retirada-observacao" maxlength="1000" placeholder="Ex: upgrade do notebook PC-FIN-07" />
+        </div>
+        <p class="checklist-resumo" id="retirada-responsavel"></p>
+        <p class="erro-msg" id="retirada-erro"></p>
+        <div class="modal-acoes">
+          <button type="button" class="botao-secundario" data-fechar="modal-retirada-peca">Cancelar</button>
+          <button type="submit" class="botao-primario" id="btn-salvar-retirada">Retirar</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal: item de estoque / equipamento -->
   <div class="modal-fundo" id="modal-item">

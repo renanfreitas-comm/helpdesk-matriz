@@ -1506,3 +1506,21 @@ textarea.mono, .mono { font-family: ui-monospace, Consolas, monospace; font-size
 /* Visitas — técnico atribuído */
 .selo-tecnico-visita { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .selo-tecnico-visita.meu { background: #fef3c7; color: #92400e; }
+
+/* Checklists de máquinas (manutenção / configuração) */
+.modal-fundo.modal-sobre { z-index: 110; }
+.checklist-lista { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; margin-bottom: 14px; border: 1px solid var(--cor-borda); border-radius: 8px; background: #fafafa; }
+.checklist-grupo { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--cor-texto-suave); }
+.checklist-item { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.checklist-item input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--cor-primaria-escura); }
+.checklist-resumo { margin: 0; padding: 9px 12px; border-radius: 8px; font-size: 13.5px; background: #fffbeb; border: 1px solid #fde68a; }
+.checklist-resumo.completo { background: #f0fdf4; border-color: #bbf7d0; }
+.checklist-resumo:empty { display: none; }
+.ck-progresso { display: block; margin-top: 3px; font-size: 12px; color: var(--cor-texto-suave); }
+.ck-progresso.completo { color: var(--cor-resolvido); }
+
+/* Estoque de peças (SSD / RAM) */
+.saldo-zerado { color: var(--cor-alta); font-weight: 600; }
+.badge-mov-entrada { background: #dcfce7; color: var(--cor-resolvido); }
+.badge-mov-saida { background: #fee2e2; color: var(--cor-alta); }
+.secao-pecas h2 { font-size: 16px; margin: 26px 0 10px; }
