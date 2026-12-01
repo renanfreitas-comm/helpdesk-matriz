@@ -34,7 +34,7 @@
 
     <div id="aba-equipamentos">
     <div class="filtros">
-      <input type="text" id="filtro-busca-item" placeholder="Buscar por equipamento, S/N, ativo ou loja/setor..." style="max-width:320px;" />
+      <input type="text" id="filtro-busca-item" placeholder="Buscar por service tag, equipamento, S/N, ativo ou loja/setor..." style="max-width:320px;" />
       <select id="filtro-situacao">
         <option value="">Todas as situações</option>
         <option value="recebido">Recebido</option>
@@ -79,7 +79,7 @@
           <option value="ssd">Só SSD</option>
           <option value="ram">Só memória RAM</option>
         </select>
-        <input type="text" id="filtro-busca-peca" placeholder="Buscar peça, centro de custo ou técnico..." style="max-width:320px;" />
+        <input type="text" id="filtro-busca-peca" placeholder="Buscar código, peça, centro de custo ou técnico..." style="max-width:320px;" />
       </div>
 
       <div class="tabela-wrapper">
@@ -98,10 +98,10 @@
         <div class="tabela-scroll">
         <table>
           <thead>
-            <tr><th>Data</th><th>Movimento</th><th>Peça</th><th>Qtd</th><th>Centro de custo</th><th>Responsável</th><th>Chamado</th><th>Observação</th></tr>
+            <tr><th>Data</th><th>Movimento</th><th>Peça</th><th>Qtd</th><th>Códigos</th><th>Centro de custo</th><th>Responsável</th><th>Chamado</th><th>Observação</th></tr>
           </thead>
           <tbody id="tabela-movimentos">
-            <tr><td colspan="8" class="carregando">Carregando movimentações...</td></tr>
+            <tr><td colspan="9" class="carregando">Carregando movimentações...</td></tr>
           </tbody>
         </table>
         </div>
@@ -109,29 +109,32 @@
     </div>
   </main>
 
-  <!-- Modal: entrada de peças -->
+  <!-- Modal: entrada de peças (uma unidade por código) -->
   <div class="modal-fundo" id="modal-entrada-peca">
     <div class="modal">
       <h2>Entrada de peças</h2>
       <form class="modal-form" id="form-entrada-peca">
-        <div class="linha-dupla">
-          <div class="campo">
-            <label for="entrada-tipo">Tipo</label>
-            <select id="entrada-tipo" required>
-              <option value="ssd">SSD</option>
-              <option value="ram">Memória RAM</option>
-            </select>
-          </div>
-          <div class="campo">
-            <label for="entrada-quantidade">Quantidade</label>
-            <input type="number" id="entrada-quantidade" min="1" max="10000" step="1" value="1" required />
-          </div>
+        <div class="campo">
+          <label for="entrada-tipo">Tipo</label>
+          <select id="entrada-tipo" required>
+            <option value="ssd">SSD</option>
+            <option value="ram">Memória RAM</option>
+          </select>
         </div>
         <div class="campo">
           <label for="entrada-descricao">Peça (modelo / capacidade)</label>
           <input type="text" id="entrada-descricao" list="lista-pecas" maxlength="200" required placeholder="Ex: SSD 480GB SATA Kingston · DDR4 8GB 3200" />
           <datalist id="lista-pecas"></datalist>
         </div>
+        <div class="campo">
+          <label for="entrada-codigo">Service Tag / Código de barras — bipe uma peça por vez</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="entrada-codigo" class="campo-codigo" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Bipe ou digite e aperte Enter" />
+            <button type="button" class="botao-secundario" id="btn-add-codigo-entrada">Adicionar</button>
+          </div>
+        </div>
+        <div class="lista-codigos" id="entrada-codigos"></div>
+        <p class="contagem-codigos" id="entrada-contagem">Nenhuma peça bipada.</p>
         <div class="campo">
           <label for="entrada-observacao">Observação (nota fiscal, fornecedor...)</label>
           <input type="text" id="entrada-observacao" maxlength="1000" />
@@ -145,28 +148,29 @@
     </div>
   </div>
 
-  <!-- Modal: retirada de peças -->
+  <!-- Modal: retirada de peças (pelo código) -->
   <div class="modal-fundo" id="modal-retirada-peca">
     <div class="modal">
       <h2>Retirar peça do estoque</h2>
       <form class="modal-form" id="form-retirada-peca">
         <div class="campo">
-          <label for="retirada-peca">Peça</label>
-          <select id="retirada-peca" required></select>
-        </div>
-        <div class="linha-dupla">
-          <div class="campo">
-            <label for="retirada-quantidade">Quantidade</label>
-            <input type="number" id="retirada-quantidade" min="1" step="1" value="1" required />
+          <label for="retirada-codigo">Service Tag / Código de barras da peça</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="retirada-codigo" class="campo-codigo" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Bipe ou digite e aperte Enter" />
+            <button type="button" class="botao-secundario" id="btn-add-codigo-retirada">Adicionar</button>
           </div>
+        </div>
+        <div class="lista-codigos" id="retirada-codigos"></div>
+        <p class="contagem-codigos" id="retirada-contagem">Nenhuma peça bipada.</p>
+        <div class="linha-dupla">
           <div class="campo">
             <label for="retirada-centro-custo">Centro de custo (só números)</label>
             <input type="text" id="retirada-centro-custo" inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10" required placeholder="Ex: 9915" autocomplete="off" />
           </div>
-        </div>
-        <div class="campo">
-          <label for="retirada-chamado">Chamado (opcional)</label>
-          <input type="text" id="retirada-chamado" maxlength="50" placeholder="Ex: M2612-0001" />
+          <div class="campo">
+            <label for="retirada-chamado">Chamado (opcional)</label>
+            <input type="text" id="retirada-chamado" maxlength="50" placeholder="Ex: M2612-0001" />
+          </div>
         </div>
         <div class="campo">
           <label for="retirada-observacao">Observação (opcional)</label>
@@ -188,6 +192,12 @@
       <h2 id="modal-item-titulo">Novo item</h2>
       <form class="modal-form" id="form-item">
         <input type="hidden" id="item-id" />
+
+        <div class="campo">
+          <label for="item-service-tag">Service Tag / Código de barras</label>
+          <input type="text" id="item-service-tag" class="campo-codigo" maxlength="100" autocomplete="off" spellcheck="false"
+                 placeholder="Bipe com o leitor ou digite" />
+        </div>
 
         <div class="campo">
           <label for="item-equipamento">Equipamento</label>

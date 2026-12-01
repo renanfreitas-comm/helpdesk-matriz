@@ -1524,3 +1524,16 @@ textarea.mono, .mono { font-family: ui-monospace, Consolas, monospace; font-size
 .badge-mov-entrada { background: #dcfce7; color: var(--cor-resolvido); }
 .badge-mov-saida { background: #fee2e2; color: var(--cor-alta); }
 .secao-pecas h2 { font-size: 16px; margin: 26px 0 10px; }
+
+/* Service tag / código de barras */
+.campo-codigo { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .5px; text-transform: uppercase; }
+.codigo-linha { display: block; margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; color: var(--cor-texto-suave); }
+.aviso-codigo { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; font-size: 13px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.aviso-codigo[hidden] { display: none; }
+.lista-codigos { display: flex; flex-wrap: wrap; gap: 6px; min-height: 20px; }
+.chip-codigo { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 999px; background: #f3f4f6; border: 1px solid var(--cor-borda); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; }
+.chip-codigo small { font-family: inherit; color: var(--cor-texto-suave); }
+.chip-codigo button { border: 0; background: transparent; padding: 0 4px; font-size: 15px; line-height: 1; color: var(--cor-texto-suave); cursor: pointer; }
+.chip-codigo.chip-erro { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.contagem-codigos { font-size: 13px; color: var(--cor-texto-suave); margin: 0; }
+.campo-codigo::placeholder { text-transform: none; letter-spacing: normal; font-family: inherit; }

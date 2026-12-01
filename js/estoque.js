@@ -77,7 +77,7 @@ function obterListaFiltrada() {
   return listaItens.filter((i) => {
     if (fSituacao && i.situacao !== fSituacao) return false;
     if (busca) {
-      const alvo = `${i.equipamento || ""} ${i.serial || ""} ${i.ativo || ""} ${i.lojaSetor || ""}`.toLowerCase();
+      const alvo = `${i.serviceTag || ""} ${i.equipamento || ""} ${i.serial || ""} ${i.ativo || ""} ${i.lojaSetor || ""}`.toLowerCase();
       if (!alvo.includes(busca)) return false;
     }
     return true;
@@ -94,7 +94,7 @@ function renderizarTabela() {
 
   tabelaBody.innerHTML = filtrados.map((i) => `
     <tr>
-      <td><strong>${escaparHTML(i.equipamento)}</strong></td>
+      <td><strong>${escaparHTML(i.equipamento)}</strong>${i.serviceTag ? `<span class="codigo-linha">${escaparHTML(i.serviceTag)}</span>` : ""}</td>
       <td>${escaparHTML(i.serial || "—")}</td>
       <td>${escaparHTML(i.ativo || "—")}</td>
       <td>${formatarData(i.chegada)}</td>
@@ -127,11 +127,12 @@ document.getElementById("filtro-situacao").addEventListener("change", renderizar
 // filtros/busca ativos no momento).
 document.getElementById("btn-exportar-estoque").addEventListener("click", () => {
   const cabecalhos = [
-    "Equipamento", "S/N", "Ativo", "Chegada", "Delegação", "Prioridade",
+    "Service Tag", "Equipamento", "S/N", "Ativo", "Chegada", "Delegação", "Prioridade",
     "Saída", "Técnico", "Loja/Setor", "Situação"
   ];
 
   const linhas = obterListaFiltrada().map((i) => [
+    i.serviceTag || "",
     i.equipamento || "",
     i.serial || "",
     i.ativo || "",
@@ -165,10 +166,12 @@ function abrirModal(modo, itemId = null) {
     document.getElementById("modal-item-titulo").textContent = "Novo item";
     document.getElementById("item-prioridade").value = "media";
     document.getElementById("item-situacao").value = "recebido";
+    setTimeout(() => document.getElementById("item-service-tag").focus(), 50);   // pronto para bipar
   } else {
     const item = listaItens.find((x) => x.id === itemId);
     document.getElementById("modal-item-titulo").textContent = item.equipamento;
     document.getElementById("item-equipamento").value = item.equipamento || "";
+    document.getElementById("item-service-tag").value = item.serviceTag || "";
     document.getElementById("item-serial").value = item.serial || "";
     document.getElementById("item-ativo").value = item.ativo || "";
     document.getElementById("item-chegada").value = item.chegada || "";
@@ -193,6 +196,7 @@ form.addEventListener("submit", async (evento) => {
   erroEl.textContent = "";
 
   const equipamento = document.getElementById("item-equipamento").value.trim();
+  const serviceTag = document.getElementById("item-service-tag").value.trim().replace(/\s+/g, "").toUpperCase();
   const serial = document.getElementById("item-serial").value.trim();
   const ativo = document.getElementById("item-ativo").value.trim();
   const chegada = document.getElementById("item-chegada").value;
@@ -204,6 +208,7 @@ form.addEventListener("submit", async (evento) => {
   const situacao = document.getElementById("item-situacao").value;
 
   const dados = {
+    serviceTag,
     equipamento,
     serial,
     ativo,
@@ -243,6 +248,13 @@ async function excluirItem(id) {
     alert("Erro ao excluir: " + err.message);
   }
 }
+
+// Leitor de código de barras: o Enter só passa para o próximo campo.
+document.getElementById("item-service-tag").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  document.getElementById("item-equipamento").focus();
+});
 
 // -------------------- Utilitários --------------------
 function escaparHTML(texto) {

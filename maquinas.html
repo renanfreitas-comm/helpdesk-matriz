@@ -26,7 +26,7 @@
         <option value="manutencao">Manutenção</option>
         <option value="baixada">Estoque</option>
       </select>
-      <input type="text" id="filtro-busca-maquina" placeholder="Buscar por nome, setor ou responsável..." style="max-width:280px;" />
+      <input type="text" id="filtro-busca-maquina" placeholder="Buscar por service tag, nome, S/N ou setor..." style="max-width:320px;" />
     </div>
 
     <div class="tabela-wrapper">
@@ -58,6 +58,13 @@
       <div class="aviso-chamado-maquina" id="maquina-chamado-auto" hidden></div>
       <form class="modal-form" id="form-maquina">
         <input type="hidden" id="maquina-id" />
+
+        <div class="campo">
+          <label for="maquina-service-tag">Service Tag / Código de barras</label>
+          <input type="text" id="maquina-service-tag" class="campo-codigo" maxlength="100" autocomplete="off" spellcheck="false"
+                 placeholder="Bipe com o leitor ou digite (ex.: 8J3K2L1)" />
+          <p class="aviso-codigo" id="maquina-service-tag-aviso" hidden></p>
+        </div>
 
         <div class="linha-dupla">
           <div class="campo">

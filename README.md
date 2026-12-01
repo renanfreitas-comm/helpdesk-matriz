@@ -362,6 +362,14 @@ O admin escolhe o **Técnico atribuído** na visita. O técnico recebe aviso no 
 
 Faça nesta ordem: `git push` e depois rode o `supabase/schema.sql` inteiro no SQL Editor (ou só o `supabase/alteracao-2026-12-checklists-pecas.sql`). Máquinas que já estão como Entregue não são afetadas.
 
+### Dezembro/2026 — Service tag / código de barras
+
+- **Máquinas** e **equipamentos do Estoque** ganharam o campo **Service Tag / Código de barras**, que é o primeiro do cadastro e já vem com o cursor nele, pronto para bipar. O Enter do leitor passa para o próximo campo, sem salvar. Nas máquinas a service tag é única: se já existir, a tela avisa e oferece abrir o cadastro existente. A busca e o CSV incluem a service tag.
+- **Peças (SSD e RAM)** passam a ser controladas **por unidade**. Na entrada, você escolhe a peça e bipa o código de cada unidade, e a quantidade é o número de códigos. Na retirada, o técnico bipa os códigos que está levando e informa o centro de custo. Cada movimentação mostra quais códigos entraram ou saíram, e uma peça retirada que voltar pode dar entrada de novo pelo mesmo código.
+- Entradas e retiradas agora são feitas só pelas funções `entrada_pecas` e `retirar_pecas` do banco, que gravam tudo junto.
+
+Faça nesta ordem: `git push` e depois rode no SQL Editor o `supabase/alteracao-2026-12b-service-tag-codigos.sql`. Se ainda não rodou a alteração anterior, rode antes a `alteracao-2026-12-checklists-pecas.sql`. Ou rode o `schema.sql` inteiro.
+
 ### Relatório de pendências das 18h
 
 Ele usa a mesma propriedade `SUPABASE_SERVICE_KEY` do backup diário. Se o backup ainda não foi ligado, siga o passo 1 de "Backup diário" antes.

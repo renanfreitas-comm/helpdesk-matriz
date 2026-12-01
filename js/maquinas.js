@@ -45,7 +45,7 @@ function obterListaFiltrada() {
   return listaMaquinas.filter((m) => {
     if (fStatus && m.status !== fStatus) return false;
     if (busca) {
-      const alvo = `${m.nome || ""} ${m.setor || ""} ${m.responsavelUso || ""}`.toLowerCase();
+      const alvo = `${m.serviceTag || ""} ${m.nome || ""} ${m.setor || ""} ${m.responsavelUso || ""} ${m.so || ""}`.toLowerCase();
       if (!alvo.includes(busca)) return false;
     }
     return true;
@@ -62,7 +62,7 @@ function renderizarTabela() {
 
   tabelaBody.innerHTML = filtradas.map((m) => `
     <tr>
-      <td><strong>${escaparHTML(m.nome)}</strong></td>
+      <td><strong>${escaparHTML(m.nome)}</strong>${m.serviceTag ? `<span class="codigo-linha">${escaparHTML(m.serviceTag)}</span>` : ""}</td>
       <td>${escaparHTML(m.setor || "—")}</td>
       <td>${escaparHTML(m.responsavelUso || "—")}</td>
       <td>${escaparHTML(m.so || "—")}</td>
@@ -104,12 +104,13 @@ document.getElementById("filtro-busca-maquina").addEventListener("input", render
 // no CSV (fica só dentro dos detalhes de cada máquina no site).
 document.getElementById("btn-exportar-maquinas").addEventListener("click", () => {
   const cabecalhos = [
-    "Equipamento", "S/N", "Ativo", "Delegação", "Setor",
+    "Service Tag", "Equipamento", "S/N", "Ativo", "Delegação", "Setor",
     "Chamado", "Chegada", "Saida", "Situação", "Observações",
     "Tipo", "Termo anexado", "Checklist pendente"
   ];
 
   const linhas = obterListaFiltrada().map((m) => [
+    m.serviceTag || "",
     m.nome || "",
     m.setor || "",
     m.responsavelUso || "",
@@ -160,10 +161,12 @@ function abrirModal(modo, maquinaId = null) {
     idNovaMaquina = gerarId();
     blocoHistorico.style.display = "none";
     blocoEnviarEstoque.style.display = "none";
+    setTimeout(() => inputServiceTag.focus(), 50);   // pronto para bipar
   } else {
     const m = listaMaquinas.find((x) => x.id === maquinaId);
     document.getElementById("modal-maquina-titulo").textContent = m.nome;
     document.getElementById("maquina-nome").value = m.nome || "";
+    inputServiceTag.value = m.serviceTag || "";
     document.getElementById("maquina-setor").value = m.setor || "";
     document.getElementById("maquina-responsavel").value = m.responsavelUso || "";
     document.getElementById("maquina-status").value = m.status || "";
@@ -184,6 +187,7 @@ function abrirModal(modo, maquinaId = null) {
   }
 
   atualizarResumoChecklist();
+  verificarServiceTag();
   modal.classList.add("aberto");
 }
 
@@ -217,7 +221,15 @@ form.addEventListener("submit", async (evento) => {
   const erroEl = document.getElementById("maquina-erro");
   erroEl.textContent = "";
 
+  const serviceTag = normalizarCodigo(inputServiceTag.value);
+  const duplicada = maquinaComServiceTag(serviceTag);
+  if (duplicada) {
+    erroEl.textContent = `A service tag ${serviceTag} já está cadastrada na máquina "${duplicada.nome}".`;
+    return;
+  }
+
   const dados = {
+    serviceTag,
     nome: document.getElementById("maquina-nome").value.trim(),
     setor: document.getElementById("maquina-setor").value.trim(),
     responsavelUso: document.getElementById("maquina-responsavel").value.trim(),
@@ -275,12 +287,49 @@ form.addEventListener("submit", async (evento) => {
       }
     }
   } catch (err) {
-    erroEl.textContent = "Erro ao salvar: " + err.message;
+    erroEl.textContent = err.code === "23505"
+      ? "Essa service tag já está cadastrada em outra máquina."
+      : "Erro ao salvar: " + err.message;
   } finally {
     botao.disabled = false;
     botao.textContent = "Salvar";
   }
 });
+
+// -------------------- Service Tag / código de barras --------------------
+// O leitor de código de barras "digita" o código e aperta Enter: aqui o
+// Enter só passa para o próximo campo (não salva o formulário).
+const inputServiceTag = document.getElementById("maquina-service-tag");
+inputServiceTag.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  inputServiceTag.value = normalizarCodigo(inputServiceTag.value);
+  verificarServiceTag();
+  document.getElementById("maquina-nome").focus();
+});
+inputServiceTag.addEventListener("input", verificarServiceTag);
+inputServiceTag.addEventListener("blur", () => { inputServiceTag.value = normalizarCodigo(inputServiceTag.value); });
+
+function normalizarCodigo(v) {
+  return String(v || "").trim().replace(/\s+/g, "").toUpperCase();
+}
+
+function maquinaComServiceTag(tag) {
+  if (!tag) return null;
+  return listaMaquinas.find((x) => x.id !== maquinaIdAtual && normalizarCodigo(x.serviceTag) === tag) || null;
+}
+
+function verificarServiceTag() {
+  const aviso = document.getElementById("maquina-service-tag-aviso");
+  const dup = maquinaComServiceTag(normalizarCodigo(inputServiceTag.value));
+  if (!dup) { aviso.hidden = true; aviso.innerHTML = ""; return; }
+  aviso.innerHTML = `<span>Já cadastrada na máquina <strong>${escaparHTML(dup.nome)}</strong>.</span> <button type="button" class="botao-secundario botao-pequeno" id="btn-abrir-dup">Abrir cadastro</button>`;
+  aviso.hidden = false;
+  document.getElementById("btn-abrir-dup").addEventListener("click", () => {
+    modalChecklist.classList.remove("aberto");
+    abrirModal("editar", dup.id);
+  });
+}
 
 // -------------------- Checklist (pop-up) --------------------
 const modalChecklist = document.getElementById("modal-checklist");
@@ -519,7 +568,8 @@ document.getElementById("btn-enviar-estoque").addEventListener("click", async ()
 
     await inserir("itens_estoque", {
       equipamento: m.nome || "",
-      serial: "",
+      serviceTag: m.serviceTag || "",
+      serial: m.setor || "",
       ativo: m.nome || "",
       chegada: hojeISO(),
       saida: "",
